@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "baseless",
+  "version": "${version}",
+  "name": "Baseless",
+  "description": "Nobody can work out your coordinates from the way your blocks are turned. The world still looks like vanilla.",
+  "authors": ["NullMan"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/baseless/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.nullman.baseless.Baseless"]
+  },
+  "mixins": ["baseless.mixins.json"],
+  "accessWidener": "baseless.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "${minecraft_range}",
+    "fabric-api": "*",
+    "java": ">=25"
+  }
+}

@@ -18,6 +18,10 @@ repositories {
     mavenCentral()
 }
 
+loom {
+    accessWidenerPath = file('src/main/resources/baseless.accesswidener')
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${mc}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"

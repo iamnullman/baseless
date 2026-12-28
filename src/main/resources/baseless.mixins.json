@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.nullman.baseless.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["BambooStalkBlockMixin", "BiomeMixin", "BlockStateBaseMixin", "CloudRendererMixin", "SpeleothemBlockMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
