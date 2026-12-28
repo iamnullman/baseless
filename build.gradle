@@ -1,0 +1,54 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
+}
+
+def mc = project.property('mc').toString()
+def line = mc.startsWith('26.3') ? '26.3' : '26.4'
+def mcRange = line == '26.3' ? '>=26.3 <26.4' : '>=26.4 <26.5'
+
+version = project.mod_version
+group = project.maven_group
+layout.buildDirectory = file("build/${mc}")
+
+base {
+    archivesName = "${project.archives_base_name}-mc${mc}"
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.property("fabric_api_${mc}")}"
+
+    // Runs the tests with the mixins applied.
+    testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+    def values = [version: project.version, minecraft_range: mcRange]
+    inputs.properties(values)
+    filesMatching('fabric.mod.json') {
+        expand(values)
+    }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+jar {
+    from('LICENSE')
+}
