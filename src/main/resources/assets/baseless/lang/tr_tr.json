@@ -1,0 +1,9 @@
+{
+  "baseless.look": "Bloklar",
+  "baseless.look.natural": "Vanilla gibi",
+  "baseless.look.natural.about": "Bloklar ve bitkiler vanilladaki kadar karışık durur ama koordinatını ele vermez. Oyunu her açtığında yeniden karışır.",
+  "baseless.look.same": "Hepsi aynı yönde",
+  "baseless.look.same.about": "Hiçbir blok dönmez, bitkiler bloğun tam ortasında durur.",
+  "baseless.look.off": "Kapalı",
+  "baseless.look.off.about": "Düz vanilla. Bir görüntüden koordinatın bulunabilir."
+}

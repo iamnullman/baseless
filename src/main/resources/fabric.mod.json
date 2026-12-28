@@ -9,7 +9,8 @@
   "icon": "assets/baseless/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.nullman.baseless.Baseless"]
+    "client": ["dev.nullman.baseless.Baseless"],
+    "modmenu": ["dev.nullman.baseless.ModMenuEntry"]
   },
   "mixins": ["baseless.mixins.json"],
   "accessWidener": "baseless.accesswidener",
@@ -18,5 +19,8 @@
     "minecraft": "${minecraft_range}",
     "fabric-api": "*",
     "java": ">=25"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }

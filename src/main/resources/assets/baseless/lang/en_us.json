@@ -1,0 +1,9 @@
+{
+  "baseless.look": "Blocks",
+  "baseless.look.natural": "Like vanilla",
+  "baseless.look.natural.about": "Blocks and plants look as mixed as in vanilla, but say nothing about your coordinates. They are mixed anew every time you start the game.",
+  "baseless.look.same": "All the same way",
+  "baseless.look.same.about": "No block is turned, and plants stand in the middle of their block.",
+  "baseless.look.off": "Off",
+  "baseless.look.off.about": "Plain vanilla. Your coordinates can be worked out from a picture."
+}
