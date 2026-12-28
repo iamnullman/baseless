@@ -5,7 +5,7 @@
   "name": "Baseless",
   "description": "Nobody can work out your coordinates from the way your blocks are turned. The world still looks like vanilla.",
   "authors": ["NullMan"],
-  "license": "All-Rights-Reserved",
+  "license": "MIT",
   "icon": "assets/baseless/icon.png",
   "environment": "client",
   "entrypoints": {

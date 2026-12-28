@@ -75,3 +75,7 @@ gradlew build -Pmc=26.4.1
 ```
 
 The jar is in `build/<version>/libs`. Needs Java 25.
+
+## Licence
+
+[MIT](LICENSE)

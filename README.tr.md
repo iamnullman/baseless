@@ -75,3 +75,7 @@ gradlew build -Pmc=26.4.1
 ```
 
 Jar `build/<sürüm>/libs` klasöründe olur. Java 25 ister.
+
+## Lisans
+
+[MIT](LICENSE)
