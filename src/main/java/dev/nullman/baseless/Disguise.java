@@ -1,6 +1,7 @@
 package dev.nullman.baseless;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.BambooStalkBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SpeleothemBlock;
@@ -17,6 +18,9 @@ public final class Disguise {
     private static final long TURN = 1;
     private static final long PLACE = 2;
     private static final long SHIFT = 3;
+    private static final long COLUMN = 4;
+    private static final long RAIN = 5;
+    private static final long WAVE = 6;
 
     // New at every start of the game, never saved.
     private static final Secret SECRET = Secret.create();
@@ -59,7 +63,7 @@ public final class Disguise {
         if (look == Look.SAME) {
             return Vec3.ZERO;
         }
-        long place = SECRET.mix((long) pos.getX() << 32 | pos.getZ() & 0xffffffffL, PLACE);
+        long place = SECRET.mix(pack(pos.getX(), pos.getZ()), PLACE);
         return state.offsetFunction.evaluate(state, new BlockPos((int) place, pos.getY(), (int) (place >>> 32)));
     }
 
@@ -88,6 +92,27 @@ public final class Disguise {
 
     public static double grassZ(double z) {
         return look == Look.OFF ? z : z + GRASS_Z;
+    }
+
+    /** Every column of rain or snow has a speed and a pattern of its own. */
+    public static void column(RandomSource random, int x, int z) {
+        if (look != Look.OFF) {
+            random.setSeed(SECRET.mix(pack(x, z), COLUMN));
+        }
+    }
+
+    /** How far the rain of a column has already fallen, 0 to 255. */
+    public static int rain(int real, int x, int z) {
+        return look == Look.OFF ? real : (int) SECRET.mix(pack(x, z), RAIN) & 255;
+    }
+
+    /** The place a banner takes its wave from. */
+    public static BlockPos wave(BlockPos real) {
+        return look == Look.OFF ? real : BlockPos.of(SECRET.mix(real.asLong(), WAVE));
+    }
+
+    private static long pack(int x, int z) {
+        return (long) x << 32 | z & 0xffffffffL;
     }
 
     private static double shift(int index) {

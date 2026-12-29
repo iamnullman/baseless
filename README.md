@@ -40,6 +40,8 @@ The simulated hunts search 2,000 × 2,000 blocks for a picture of 30 blocks. For
 - **Moved plants**: flowers, grass, bamboo, dripstone and every other plant that does not stand in the middle of its block
 - **Clouds**: their pattern repeats and tells where in it you are
 - **Swamp grass**: its light and dark patches
+- **Rain and snow**: how fast every column falls and where its pattern starts
+- **Banners**: the moment in their wave
 
 It works inside the game and not as a resource pack, so no other pack and no server can undo it. Sodium is supported.
 

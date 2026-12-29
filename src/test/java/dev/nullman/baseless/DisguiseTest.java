@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -13,18 +15,23 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 import net.minecraft.SharedConstants;
+import net.minecraft.client.renderer.WeatherEffectRenderer;
+import net.minecraft.client.renderer.blockentity.BannerRenderer;
+import net.minecraft.client.renderer.blockentity.state.BannerRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
@@ -36,6 +43,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import sun.reflect.ReflectionFactory;
 
 /** The game's own blocks with the mixins applied. */
 class DisguiseTest {
@@ -213,6 +221,101 @@ class DisguiseTest {
         assertNotEquals(camera.x, with(Look.NATURAL, () -> Disguise.clouds(camera)).x);
         assertEquals(camera.y, with(Look.SAME, () -> Disguise.clouds(camera)).y);
         assertEquals(Shapes.empty(), Disguise.solid(Blocks.STONE.defaultBlockState(), BlockPos.ZERO, Shapes.empty()));
+    }
+
+    @Test
+    void rainAndSnowDoNotTellTheirPlace() {
+        for (String kind : List.of("Rain", "Snow")) {
+            Set<List<Float>> shown = new HashSet<>();
+            int equal = 0;
+            for (BlockPos pos : places(2_000)) {
+                List<Float> vanilla = with(Look.OFF, () -> column(kind, pos, 1));
+                assertEquals(vanilla, with(Look.OFF, () -> column(kind, pos, 1)));
+                for (Look look : List.of(Look.NATURAL, Look.SAME)) {
+                    List<Float> now = with(look, () -> column(kind, pos, 1));
+                    equal += now.equals(vanilla) ? 1 : 0;
+                    // The number vanilla makes from the coordinates has no part in it.
+                    assertEquals(now, with(look, () -> column(kind, pos, 2)));
+                    shown.add(now);
+                }
+            }
+            assertTrue(equal < 5);
+            assertTrue(shown.size() > 1_990);
+        }
+    }
+
+    /** Vanilla's own formula, with nothing but its two numbers changed. */
+    @Test
+    void rainFallsAsInVanilla() {
+        for (BlockPos pos : places(500)) {
+            int x = pos.getX();
+            int z = pos.getZ();
+            int real = x * x * 3121 + x * 45238971 + z * z * 418711 + z * 13761 & 255;
+            assertEquals(real, with(Look.OFF, () -> Disguise.rain(real, x, z)));
+            for (Look look : Look.values()) {
+                Disguise.look(look);
+                RandomSource random = RandomSource.create(9);
+                Disguise.column(random, x, z);
+                float speed = 3 + random.nextFloat();
+                assertEquals(List.of(0F, -(Disguise.rain(real, x, z) + 40 + 0.5F) / 32 * speed % 32), column("Rain", pos, 9));
+            }
+        }
+    }
+
+    /** How a column of rain or snow moves over its texture, with the random as the game hands it over. */
+    private static List<Float> column(String kind, BlockPos pos, long seed) {
+        try {
+            Method method = WeatherEffectRenderer.class.getDeclaredMethod("create" + kind + "ColumnInstance",
+                    RandomSource.class, long.class, int.class, int.class, int.class, int.class, int.class, float.class);
+            method.setAccessible(true);
+            Object column = method.invoke(blank(WeatherEffectRenderer.class), RandomSource.create(seed), 40L, pos.getX(), 60, 80, pos.getZ(), 0, 0.5F);
+            List<Float> offsets = new ArrayList<>();
+            for (RecordComponent part : column.getClass().getRecordComponents()) {
+                if (part.getType() == float.class) {
+                    part.getAccessor().setAccessible(true);
+                    offsets.add((Float) part.getAccessor().invoke(column));
+                }
+            }
+            return offsets;
+        } catch (ReflectiveOperationException exception) {
+            throw new AssertionError(exception);
+        }
+    }
+
+    @Test
+    void bannersDoNotTellTheirPlace() {
+        BannerRenderer renderer = blank(BannerRenderer.class);
+        int[] counts = new int[100];
+        int equal = 0;
+        for (BlockPos pos : places(20_000)) {
+            int real = Math.floorMod(pos.getX() * 7 + pos.getY() * 9 + pos.getZ() * 13, 100);
+            assertEquals(real, with(Look.OFF, () -> wave(renderer, pos)));
+            int shown = with(Look.NATURAL, () -> wave(renderer, pos));
+            assertEquals(shown, with(Look.SAME, () -> wave(renderer, pos)));
+            counts[Math.floorMod(shown - real, 100)]++;
+            equal += shown == real ? 1 : 0;
+        }
+        // Whatever the real wave is, every other one is as likely.
+        for (int count : counts) {
+            assertEquals(200, count, 85);
+        }
+        assertEquals(200, equal, 85);
+    }
+
+    private static int wave(BannerRenderer renderer, BlockPos pos) {
+        BannerRenderState state = renderer.createRenderState();
+        renderer.extractRenderState(new BannerBlockEntity(pos, Blocks.BANNER.pick(DyeColor.RED).defaultBlockState()), state, 0, Vec3.ZERO, null);
+        return Math.round(state.phase * 100);
+    }
+
+    /** Without the constructor, which wants a running game. */
+    private static <T> T blank(Class<T> type) {
+        try {
+            return type.cast(ReflectionFactory.getReflectionFactory()
+                    .newConstructorForSerialization(type, Object.class.getDeclaredConstructor()).newInstance());
+        } catch (ReflectiveOperationException exception) {
+            throw new AssertionError(exception);
+        }
     }
 
     /** What people do with a picture: compare the turned blocks with every place in an area. */

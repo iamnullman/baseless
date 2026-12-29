@@ -2,6 +2,7 @@
   "required": true,
   "package": "dev.nullman.baseless.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["BambooStalkBlockMixin", "BiomeMixin", "BlockStateBaseMixin", "CloudRendererMixin", "SpeleothemBlockMixin"],
+  "client": ["BambooStalkBlockMixin", "BannerRendererMixin", "BiomeMixin", "BlockStateBaseMixin", "CloudRendererMixin", "SpeleothemBlockMixin", "WeatherEffectRendererMixin"],
+  "mixinextras": { "minVersion": "0.5.0" },
   "injectors": { "defaultRequire": 1 }
 }

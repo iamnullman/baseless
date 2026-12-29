@@ -40,6 +40,8 @@ Deneme avları 30 blokluk bir görüntüyü 2.000 × 2.000 blokluk alanda arar. 
 - **Kayan bitkiler**: çiçekler, otlar, bambu, sivri damla taş ve bloğun ortasında durmayan diğer bütün bitkiler
 - **Bulutlar**: desenleri tekrar eder ve desenin neresinde olduğunu gösterir
 - **Bataklık çimi**: açık ve koyu lekeleri
+- **Yağmur ve kar**: her sütunun ne hızla düştüğü ve deseninin nereden başladığı
+- **Bayraklar**: dalgalanmanın hangi anında oldukları
 
 Kaynak paketi olarak değil oyunun içinde çalışır, bu yüzden başka bir paket ya da sunucu bunu bozamaz. Sodium desteklenir.
 
